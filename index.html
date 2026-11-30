@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budget Meal Planner</title>
+<style>
+:root{--bg:#f7f8f5;--card:#fff;--ink:#1d2b24;--mute:#5d6b63;--line:#dde3dc;--green:#2f6f4e;--warn:#b3261e;--yellow:#f2c94c}
+@media (prefers-color-scheme:dark){:root{--bg:#141a17;--card:#1c2420;--ink:#e8eee9;--mute:#9aa9a0;--line:#2e3a33;--green:#6fc29a;--warn:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.7rem;margin:0 0 4px}
+h2{font-size:1.15rem;margin:28px 0 10px}
+p.sub{color:var(--mute);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+label{display:flex;flex-direction:column;font-size:.85rem;color:var(--mute);flex:1;min-width:120px}
+input,select{font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);margin-top:4px;width:100%}
+button{font:inherit;padding:10px 16px;border:0;border-radius:6px;background:var(--green);color:var(--bg);cursor:pointer;margin-top:12px}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.status{margin-top:12px;font-weight:600}
+.ok{color:var(--green)}.bad{color:var(--warn)}
+.day{padding:10px 0;border-bottom:1px solid var(--line)}
+.day:last-child{border:0}
+.day b{display:inline-block;width:42px}
+details.meal summary span:last-child{color:var(--mute);white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+td:last-child,th:last-child{text-align:right}
+td input{width:90px;margin:0;padding:4px 6px}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--green);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{flex:none;min-width:0;flex-direction:row;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--ink);font-size:.85rem}
+.chip input{width:auto;margin:0}
+details.meal{margin:4px 0 4px 42px}
+details.meal summary{display:flex;justify-content:space-between;gap:8px;color:var(--ink);font-weight:400}
+details.meal summary small{color:var(--mute)}
+.how{font-size:.9rem;color:var(--mute);padding:6px 0 4px}
+.note{font-size:.85rem;color:var(--mute);margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>Budget Meal Planner</h1>
+<p class="sub">Enter your monthly food budget. Get a week of meals and a shopping list that fits it.</p>
+
+<div class="card">
+  <div class="row">
+    <label>Monthly budget (€)<input id="budget" type="number" min="10" step="5" value="100"></label>
+    <label>People<input id="people" type="number" min="1" max="10" value="1"></label>
+    <label>Cooked meals per day
+      <select id="meals"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select>
+    </label>
+    <label>Diet
+      <select id="diet"><option value="any">Everything</option><option value="veg">Vegetarian only</option></select>
+    </label>
+  </div>
+  <p class="note" style="margin-bottom:4px">Cuisines to include:</p>
+  <div id="cuisines" class="chips"></div>
+  <button id="go">Make a new plan</button>
+  <div class="status" id="status"></div>
+</div>
+
+<p class="note" id="pinfo"></p>
+
+<h2>This week</h2>
+<p class="note" style="margin-top:-6px">Tap a meal to see how to cook it.</p>
+<div class="card" id="week"></div>
+
+<h2>Shopping list</h2>
+<div class="card"><table id="shop"></table></div>
+
+<details class="card">
+  <summary>Edit prices</summary>
+  <p class="note">These are <b>example prices unless marked auto</b>. Your edits win over automatic prices and are saved in this browser only. Automatic prices come from <code>prices.json</code>; everything else is an example.</p>
+  <table id="prices"></table>
+  <button id="reset">Reset prices</button>
+</details>
+
+<p class="note">Assumptions: salt, spices and water are free. Cost is calculated per amount used, not per pack, so real spending can be higher if you must buy full packs. Leftovers are not counted.</p>
+</main>
+
+<script>
+// ---------- DATA ----------
+// unit: kg | l | pc. Prices are EXAMPLES. Edit them in the page or here.
+const DEFAULT_ITEMS = {
+  rice:{n:"Rice",u:"kg",p:1.80}, pasta:{n:"Pasta",u:"kg",p:1.50}, noodles:{n:"Noodles",u:"kg",p:2.20},
+  bulgur:{n:"Bulgur / couscous",u:"kg",p:2.00}, potatoes:{n:"Potatoes",u:"kg",p:1.20}, oats:{n:"Oats",u:"kg",p:1.60},
+  lentils:{n:"Lentils",u:"kg",p:2.80}, flour:{n:"Flour",u:"kg",p:1.00}, bread:{n:"Bread",u:"kg",p:2.20},
+  onions:{n:"Onions",u:"kg",p:1.30}, carrots:{n:"Carrots",u:"kg",p:1.20}, cabbage:{n:"Cabbage",u:"kg",p:1.30},
+  peppers:{n:"Bell peppers",u:"kg",p:3.00}, zucchini:{n:"Zucchini",u:"kg",p:2.20}, eggplant:{n:"Eggplant",u:"kg",p:2.50},
+  cucumber:{n:"Cucumber",u:"kg",p:1.80}, mushrooms:{n:"Mushrooms",u:"kg",p:4.50}, spinach:{n:"Frozen spinach",u:"kg",p:2.50},
+  frozenveg:{n:"Frozen vegetables",u:"kg",p:2.20}, bananas:{n:"Bananas",u:"kg",p:1.60},
+  chicken:{n:"Chicken",u:"kg",p:6.50}, mince:{n:"Minced meat",u:"kg",p:6.50}, fish:{n:"Frozen white fish",u:"kg",p:9.00},
+  tuna:{n:"Canned tuna",u:"pc",p:1.20}, tofu:{n:"Tofu",u:"kg",p:6.00}, feta:{n:"Feta",u:"kg",p:8.00},
+  cheese:{n:"Cheese",u:"kg",p:7.00}, yogurt:{n:"Plain yogurt",u:"kg",p:1.80}, eggs:{n:"Eggs",u:"pc",p:0.30},
+  milk:{n:"Milk",u:"l",p:1.10}, oil:{n:"Cooking oil",u:"l",p:3.50}, soy:{n:"Soy sauce",u:"l",p:3.00},
+  coconut:{n:"Coconut milk (400 ml)",u:"pc",p:1.20}, tomatoes:{n:"Canned tomatoes (400 g)",u:"pc",p:0.75},
+  chickpeas:{n:"Canned chickpeas (400 g)",u:"pc",p:0.85}, beans:{n:"Canned beans (400 g)",u:"pc",p:0.80},
+  tortillas:{n:"Tortillas",u:"pc",p:0.25}, pita:{n:"Pita bread",u:"pc",p:0.30}, lemon:{n:"Lemon",u:"pc",p:0.40},
+  peanutbutter:{n:"Peanut butter",u:"kg",p:4.50}
+};
+// s = portions made. i = amounts: grams (kg items), ml (l items), pieces (pc items).
+const RECIPES = [
+  // Italian
+  {name:"Tomato pasta",c:"Italian",v:1,s:4,i:{pasta:400,tomatoes:2,onions:100,oil:20},how:"Fry onion, add tomatoes, simmer 15 min, toss with cooked pasta."},
+  {name:"Bolognese",c:"Italian",v:0,s:4,i:{pasta:400,mince:300,tomatoes:2,onions:150,carrots:150},how:"Brown mince with chopped onion and carrot, add tomatoes, simmer 25 min, serve on pasta."},
+  {name:"Tuna pasta",c:"Italian",v:0,s:4,i:{pasta:400,tuna:2,tomatoes:1,onions:100},how:"Cook pasta. Fry onion, add tomatoes and flaked tuna, mix through pasta."},
+  {name:"Pasta e fagioli",c:"Italian",v:1,s:4,i:{pasta:250,beans:2,tomatoes:1,onions:100,carrots:100,oil:20},how:"Simmer onion, carrot, tomatoes and beans in water, add small pasta until soft."},
+  {name:"Mushroom rice",c:"Italian",v:1,s:4,i:{rice:300,mushrooms:300,onions:100,cheese:60,oil:20},how:"Fry onion and mushrooms, add rice and hot water gradually, finish with cheese."},
+  // Indian
+  {name:"Chickpea tomato curry",c:"Indian",v:1,s:4,i:{chickpeas:2,tomatoes:1,onions:150,rice:280,oil:20},how:"Fry onion with curry spices, add tomatoes and chickpeas, simmer 15 min, serve on rice."},
+  {name:"Dal (lentil curry)",c:"Indian",v:1,s:4,i:{lentils:250,tomatoes:1,onions:150,rice:280,oil:20},how:"Boil lentils 20 min, stir in fried onion, tomatoes and spices. Serve with rice."},
+  {name:"Chicken curry with yogurt",c:"Indian",v:0,s:4,i:{chicken:400,tomatoes:2,onions:150,yogurt:150,rice:280},how:"Brown chicken, add onion, spices, tomatoes, simmer 20 min, stir in yogurt at the end."},
+  {name:"Spinach and potato curry",c:"Indian",v:1,s:4,i:{potatoes:500,spinach:400,onions:150,rice:250,oil:20},how:"Fry onion and spices, add cubed potato and water, cook 15 min, add spinach."},
+  // Mexican
+  {name:"Bean burritos",c:"Mexican",v:1,s:4,i:{tortillas:8,beans:2,rice:200,onions:100,cheese:80},how:"Cook rice, warm beans with onion, fill tortillas with both, top with cheese."},
+  {name:"Chicken quesadillas",c:"Mexican",v:0,s:4,i:{tortillas:8,chicken:300,peppers:200,cheese:120},how:"Fry chicken and pepper strips, fill tortillas with cheese, pan-fry until crisp."},
+  {name:"Huevos rancheros",c:"Mexican",v:1,s:4,i:{eggs:6,tortillas:6,tomatoes:2,onions:100,beans:1},how:"Simmer onion, tomatoes and beans, make wells, poach eggs in the sauce. Serve with tortillas."},
+  // Middle Eastern
+  {name:"Shakshuka with pita",c:"Middle Eastern",v:1,s:4,i:{eggs:6,tomatoes:2,peppers:200,onions:150,pita:4},how:"Cook onion and pepper in tomatoes, crack in eggs, cover until set. Scoop with pita."},
+  {name:"Bulgur with chickpeas",c:"Middle Eastern",v:1,s:4,i:{bulgur:300,chickpeas:2,peppers:200,onions:100,oil:30,lemon:1},how:"Soak or boil bulgur, fry onion and pepper with chickpeas, mix and add lemon juice."},
+  {name:"Chicken rice bowl with yogurt",c:"Middle Eastern",v:0,s:4,i:{chicken:400,rice:280,cucumber:200,yogurt:200,oil:20},how:"Pan-fry spiced chicken, serve on rice with cucumber and yogurt sauce."},
+  {name:"Red lentil soup",c:"Middle Eastern",v:1,s:4,i:{lentils:250,carrots:200,potatoes:200,onions:150,oil:30,lemon:1},how:"Simmer everything in water for 25 min, blend if you like, add lemon."},
+  // East and Southeast Asian
+  {name:"Egg fried rice",c:"Chinese",v:1,s:4,i:{rice:300,eggs:4,frozenveg:300,soy:30,oil:20},how:"Use cold cooked rice. Scramble eggs, fry veg and rice, season with soy sauce."},
+  {name:"Tofu noodle stir-fry",c:"Chinese",v:1,s:4,i:{noodles:300,tofu:300,peppers:200,carrots:150,soy:40,oil:20},how:"Fry tofu cubes until golden, add sliced veg, then cooked noodles and soy sauce."},
+  {name:"Chicken coconut curry",c:"Thai",v:0,s:4,i:{chicken:300,coconut:1,peppers:200,zucchini:200,rice:280,oil:15},how:"Fry chicken and curry paste, add coconut milk and veg, simmer 15 min, serve on rice."},
+  {name:"Peanut noodles",c:"Thai",v:1,s:4,i:{noodles:300,peanutbutter:60,soy:30,carrots:150,cucumber:150},how:"Mix peanut butter, soy sauce and warm water into a sauce, toss with noodles and raw veg."},
+  // Mediterranean and Balkan
+  {name:"Baked veg with feta",c:"Greek",v:1,s:4,i:{zucchini:300,eggplant:300,peppers:200,feta:150,potatoes:400,oil:30},how:"Roast chopped veg and potato 35 min at 200 C, crumble feta on top for the last 10 min."},
+  {name:"Chickpea spinach stew",c:"Greek",v:1,s:4,i:{chickpeas:2,spinach:300,tomatoes:1,onions:100,pita:4},how:"Simmer onion, tomatoes, chickpeas and spinach for 15 min. Serve with pita."},
+  {name:"Stuffed peppers",c:"Balkan",v:0,s:4,i:{peppers:600,rice:150,mince:250,tomatoes:1,onions:100},how:"Fill hollowed peppers with mince, rice and onion, bake in tomato sauce 45 min."},
+  {name:"Fish with potatoes and veg",c:"Mediterranean",v:0,s:4,i:{fish:400,potatoes:600,frozenveg:300,oil:20,lemon:1},how:"Roast potatoes 25 min, add fish and veg for 15 min, finish with lemon."},
+  // Spanish
+  {name:"Spanish potato omelette",c:"Spanish",v:1,s:4,i:{potatoes:600,eggs:6,onions:150,oil:30},how:"Slowly fry sliced potato and onion, pour in beaten eggs, flip once, cook until set."},
+  // European
+  {name:"Cabbage and potato pan",c:"German",v:1,s:4,i:{cabbage:500,potatoes:500,onions:100,eggs:4,oil:30},how:"Fry potatoes and onion, add shredded cabbage, top with fried eggs."},
+  {name:"Potato and carrot soup",c:"German",v:1,s:4,i:{potatoes:600,carrots:200,onions:100,oil:20},how:"Simmer vegetables 20 min, mash lightly, season. Serve with bread."},
+  // Light meals
+  {name:"Oat porridge with banana",c:"Breakfast",v:1,s:2,i:{oats:100,milk:400,bananas:200},how:"Cook oats in milk 5 min, top with sliced banana."},
+  {name:"Banana pancakes",c:"Breakfast",v:1,s:4,i:{flour:250,eggs:3,milk:500,oil:20,bananas:300},how:"Whisk batter, fry thin pancakes, serve with mashed banana."},
+  {name:"Veggie scrambled eggs on toast",c:"Breakfast",v:1,s:4,i:{eggs:6,peppers:150,onions:80,bread:200,oil:15},how:"Fry onion and pepper, add beaten eggs, stir until set, serve on toast."}
+];
+const DAYS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+
+// ---------- STATE ----------
+let items = structuredClone(DEFAULT_ITEMS);
+let autoInfo = {}, meta = null;                 // from prices.json (weekly update)
+let overrides = {};                              // your own edits, saved in this browser
+try{ overrides = JSON.parse(localStorage.getItem("bmp_overrides")||"{}"); }catch(e){}
+function saveOv(){ try{localStorage.setItem("bmp_overrides",JSON.stringify(overrides));}catch(e){} }
+// priority: your edit > automatic price from prices.json > example price
+function applyPrices(){
+  for(const id in items){
+    items[id].p = DEFAULT_ITEMS[id].p; items[id].src = "example";
+    const a = autoInfo[id];
+    if(a && a.p>0){ items[id].p = a.p; items[id].src = "auto" + (a.date?" "+a.date:""); }
+    if(overrides[id]!=null){ items[id].p = overrides[id]; items[id].src = "your edit"; }
+  }
+}
+function showInfo(){
+  const n = Object.keys(items).filter(id=>items[id].src.startsWith("auto")).length;
+  $("pinfo").textContent = meta && meta.updated
+    ? `Prices: ${n} of ${Object.keys(items).length} items updated automatically (${meta.country}, last run ${meta.updated}). The rest are examples or your own edits.`
+    : "Prices: all are example prices (no automatic update has run yet). Edit them under 'Edit prices'.";
+}
+let slots = [];          // recipe indexes (into RECIPES)
+let pool = [];           // allowed recipe indexes
+
+// ---------- LOGIC ----------
+const $ = id => document.getElementById(id);
+const eur = n => n.toFixed(2).replace(".",",") + " €";
+const perUnit = a => a.u==="pc" ? 1 : 1000;
+const fmtAmt = (id,q) => { const a=items[id]; return a.u==="pc" ? Math.ceil(q-1e-9)+" pcs" : a.u==="kg" ? Math.round(q)+" g" : Math.round(q)+" ml"; };
+
+function costPerPortion(r){
+  let c=0;
+  for(const id in r.i) c += r.i[id]/perUnit(items[id]) * items[id].p;
+  return c / r.s;
+}
+function weeklyBudget(){ return (+$("budget").value||0)*12/52; }
+function people(){ return Math.max(1,+$("people").value||1); }
+function slotCost(idx){ return costPerPortion(RECIPES[idx])*people(); }
+function total(){ return slots.reduce((t,i)=>t+slotCost(i),0); }
+function count(idx){ return slots.filter(x=>x===idx).length; }
+
+function updatePool(){
+  const cuisines = [...document.querySelectorAll("#cuisines input:checked")].map(i=>i.value);
+  const veg = $("diet").value==="veg";
+  pool = RECIPES.map((r,i)=>i).filter(i=>cuisines.includes(RECIPES[i].c) && (!veg || RECIPES[i].v));
+}
+
+function makePlan(){
+  updatePool();
+  if(!pool.length){ slots=[]; $("status").className="status bad"; $("status").textContent="No recipes match your filters. Select more cuisines."; $("week").innerHTML=""; $("shop").innerHTML=""; return; }
+  const n = 7*(+$("meals").value);
+  const order = pool.slice().sort((a,b)=>costPerPortion(RECIPES[a])-costPerPortion(RECIPES[b]));
+  const k = Math.min(4,order.length);
+  slots = Array.from({length:n},(_,i)=>order[i%k]);        // start with the cheapest meals
+  const b = weeklyBudget(), cap = Math.max(3,Math.ceil(n/pool.length));
+  for(let t=0;t<600;t++){                                  // add variety while staying in budget
+    const pos = Math.floor(Math.random()*n);
+    const cand = pool[Math.floor(Math.random()*pool.length)];
+    const cur = slots[pos];
+    if(cand===cur || count(cand)>=cap) continue;
+    const newTotal = total() - slotCost(cur) + slotCost(cand);
+    if(newTotal<=b || newTotal<total()) slots[pos]=cand;
+  }
+  render();
+}
+
+// ---------- RENDER ----------
+function render(){
+  const b = weeklyBudget(), t = total(), p = people();
+  const st = $("status");
+  st.className = "status " + (t<=b ? "ok":"bad");
+  st.textContent = t<=b
+    ? `Plan costs ${eur(t)} of your ${eur(b)} weekly budget. ${eur(b-t)} left.`
+    : `Plan costs ${eur(t)}, which is ${eur(t-b)} over your ${eur(b)} weekly budget. Raise the budget, reduce meals per day, allow more cuisines, or edit prices.`;
+
+  const m = +$("meals").value;
+  let html="";
+  DAYS.forEach((d,di)=>{
+    html += `<div class="day"><b>${d}</b>`;
+    for(let j=0;j<m;j++){
+      const r = RECIPES[slots[di*m+j]];
+      const ing = Object.keys(r.i).map(id=>`${items[id].n} ${fmtAmt(id,r.i[id]/r.s*p)}`).join(", ");
+      html += `<details class="meal"><summary><span>${r.name} <small>${r.c}${r.v?", vegetarian":""}</small></span><span>${eur(costPerPortion(r)*p)}</span></summary>
+        <div class="how">${r.how}<br><small>For ${p} ${p>1?"people":"person"}: ${ing}</small></div></details>`;
+    }
+    html += `</div>`;
+  });
+  $("week").innerHTML = html;
+
+  const need = {};
+  slots.forEach(idx=>{
+    const r=RECIPES[idx];
+    for(const id in r.i) need[id]=(need[id]||0)+r.i[id]/r.s*p;
+  });
+  let rows = `<tr><th>Item</th><th>Amount</th><th>Cost</th></tr>`;
+  Object.keys(need).sort((a,b)=>items[a].n.localeCompare(items[b].n)).forEach(id=>{
+    rows += `<tr><td>${items[id].n}</td><td>${fmtAmt(id,need[id])}</td><td>${eur(need[id]/perUnit(items[id])*items[id].p)}</td></tr>`;
+  });
+  rows += `<tr><th>Total</th><th></th><th>${eur(t)}</th></tr>`;
+  $("shop").innerHTML = rows;
+}
+
+function renderCuisines(){
+  const list = [...new Set(RECIPES.map(r=>r.c))];
+  $("cuisines").innerHTML = list.map(c=>`<label class="chip"><input type="checkbox" value="${c}" checked> ${c}</label>`).join("");
+  $("cuisines").querySelectorAll("input").forEach(i=>i.addEventListener("change",makePlan));
+}
+
+function renderPrices(){
+  let h = `<tr><th>Item</th><th>Source</th><th>Price (€ per kg, l or piece)</th></tr>`;
+  for(const id in items){
+    h += `<tr><td>${items[id].n}</td><td>${items[id].src}</td>
+      <td><input type="number" step="0.01" min="0" value="${items[id].p}" data-id="${id}" aria-label="Price of ${items[id].n}"></td></tr>`;
+  }
+  $("prices").innerHTML = h;
+  $("prices").querySelectorAll("input").forEach(inp=>{
+    inp.addEventListener("change",()=>{
+      overrides[inp.dataset.id] = Math.max(0,+inp.value||0);
+      saveOv(); applyPrices(); makePlan(); showInfo(); renderPrices();
+    });
+  });
+}
+
+// ---------- EVENTS ----------
+$("go").addEventListener("click",makePlan);
+["budget","people","meals","diet"].forEach(id=>$(id).addEventListener("change",makePlan));
+$("reset").addEventListener("click",()=>{
+  overrides = {}; try{localStorage.removeItem("bmp_overrides");}catch(e){}
+  applyPrices(); renderPrices(); makePlan(); showInfo();
+});
+async function init(){
+  renderCuisines();
+  try{ const r = await fetch("prices.json",{cache:"no-store"}); if(r.ok){ meta = await r.json(); autoInfo = meta.items||{}; } }catch(e){}
+  applyPrices(); renderPrices(); makePlan(); showInfo();
+}
+init();
+</script>
+</body>
+</html>
