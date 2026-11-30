@@ -1,1 +1,109 @@
-{"updated": null, "country": null, "currency": null, "items": {}}
+{
+ "country": "DE",
+ "currency": "EUR",
+ "items": {
+  "bananas": {
+   "date": "2026-11-30",
+   "n": 22,
+   "p": 1.29,
+   "tag": "en:bananas"
+  },
+  "cabbage": {
+   "date": "2026-11-30",
+   "n": 3,
+   "p": 0.88,
+   "tag": "en:cabbages"
+  },
+  "cheese": {
+   "date": "2026-11-30",
+   "n": 86,
+   "p": 8.91,
+   "tag": "en:cheeses"
+  },
+  "chickpeas": {
+   "date": "2026-11-30",
+   "n": 9,
+   "p": 2.26,
+   "tag": "en:chickpeas"
+  },
+  "cucumber": {
+   "date": "2026-11-30",
+   "n": 3,
+   "p": 4.89,
+   "tag": "en:cucumbers"
+  },
+  "flour": {
+   "date": "2026-11-30",
+   "n": 3,
+   "p": 1.39,
+   "tag": "en:wheat-flours"
+  },
+  "frozenveg": {
+   "date": "2026-11-30",
+   "n": 3,
+   "p": 6.3,
+   "tag": "en:frozen-vegetables"
+  },
+  "milk": {
+   "date": "2026-11-30",
+   "n": 46,
+   "p": 1.15,
+   "tag": "en:milks"
+  },
+  "mushrooms": {
+   "date": "2026-11-30",
+   "n": 8,
+   "p": 4.56,
+   "tag": "en:mushrooms"
+  },
+  "noodles": {
+   "date": "2026-11-30",
+   "n": 21,
+   "p": 3.96,
+   "tag": "en:noodles"
+  },
+  "oats": {
+   "date": "2026-11-30",
+   "n": 4,
+   "p": 1.68,
+   "tag": "en:rolled-oats"
+  },
+  "oil": {
+   "date": "2026-11-30",
+   "n": 11,
+   "p": 3.67,
+   "tag": "en:vegetable-oils"
+  },
+  "pasta": {
+   "date": "2026-11-30",
+   "n": 42,
+   "p": 2.98,
+   "tag": "en:pastas"
+  },
+  "peanutbutter": {
+   "date": "2026-11-30",
+   "n": 10,
+   "p": 5.0,
+   "tag": "en:peanut-butters"
+  },
+  "potatoes": {
+   "date": "2026-11-30",
+   "n": 9,
+   "p": 1.6,
+   "tag": "en:potatoes"
+  },
+  "rice": {
+   "date": "2026-11-30",
+   "n": 11,
+   "p": 3.98,
+   "tag": "en:rices"
+  },
+  "yogurt": {
+   "date": "2026-11-30",
+   "n": 33,
+   "p": 2.58,
+   "tag": "en:yogurts"
+  }
+ },
+ "updated": "2026-11-30"
+}
