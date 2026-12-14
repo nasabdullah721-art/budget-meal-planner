@@ -3,91 +3,91 @@
  "currency": "EUR",
  "items": {
   "bananas": {
-   "date": "2026-12-07",
-   "n": 20,
+   "date": "2026-12-14",
+   "n": 17,
    "p": 1.29,
    "tag": "en:bananas"
   },
   "cabbage": {
-   "date": "2026-12-07",
+   "date": "2026-12-14",
    "n": 3,
    "p": 0.88,
    "tag": "en:cabbages"
   },
   "cheese": {
-   "date": "2026-12-07",
-   "n": 79,
-   "p": 9.45,
+   "date": "2026-12-14",
+   "n": 69,
+   "p": 8.88,
    "tag": "en:cheeses"
   },
   "chickpeas": {
-   "date": "2026-12-07",
+   "date": "2026-12-14",
    "n": 9,
    "p": 2.26,
    "tag": "en:chickpeas"
   },
   "cucumber": {
-   "date": "2026-12-07",
-   "n": 3,
-   "p": 4.89,
+   "date": "2026-12-14",
+   "n": 5,
+   "p": 3.98,
    "tag": "en:cucumbers"
   },
   "flour": {
-   "date": "2026-12-07",
+   "date": "2026-12-14",
    "n": 5,
-   "p": 0.99,
+   "p": 0.89,
    "tag": "en:wheat-flours"
   },
   "frozenveg": {
-   "date": "2026-12-07",
-   "n": 4,
-   "p": 6.22,
+   "date": "2026-12-14",
+   "n": 5,
+   "p": 6.15,
    "tag": "en:frozen-vegetables"
   },
   "milk": {
-   "date": "2026-12-07",
-   "n": 46,
+   "date": "2026-12-14",
+   "n": 45,
    "p": 1.19,
    "tag": "en:milks"
   },
   "mushrooms": {
-   "date": "2026-12-07",
+   "date": "2026-12-14",
    "n": 9,
    "p": 5.59,
    "tag": "en:mushrooms"
   },
   "noodles": {
-   "date": "2026-12-07",
-   "n": 20,
-   "p": 3.48,
+   "date": "2026-12-14",
+   "n": 22,
+   "p": 3.98,
    "tag": "en:noodles"
   },
   "oats": {
-   "date": "2026-12-07",
+   "date": "2026-12-14",
    "n": 5,
    "p": 1.7,
    "tag": "en:rolled-oats"
   },
   "oil": {
-   "date": "2026-12-07",
-   "n": 6,
-   "p": 4.82,
+   "date": "2026-12-14",
+   "n": 7,
+   "p": 3.99,
    "tag": "en:vegetable-oils"
   },
   "pasta": {
-   "date": "2026-12-07",
-   "n": 43,
+   "date": "2026-12-14",
+   "n": 41,
    "p": 2.98,
    "tag": "en:pastas"
   },
   "peanutbutter": {
-   "date": "2026-12-07",
+   "date": "2026-12-14",
    "n": 10,
    "p": 5.0,
    "tag": "en:peanut-butters"
   },
   "potatoes": {
-   "date": "2026-12-07",
+   "date": "2026-12-14",
    "n": 9,
    "p": 1.6,
    "tag": "en:potatoes"
@@ -98,12 +98,18 @@
    "p": 3.33,
    "tag": "en:rices"
   },
+  "soy": {
+   "date": "2026-12-14",
+   "n": 3,
+   "p": 5.17,
+   "tag": "en:soy-sauces"
+  },
   "yogurt": {
-   "date": "2026-12-07",
-   "n": 43,
-   "p": 2.57,
+   "date": "2026-12-14",
+   "n": 40,
+   "p": 2.58,
    "tag": "en:yogurts"
   }
  },
- "updated": "2026-12-07"
+ "updated": "2026-12-14"
 }
